@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#f8f8f8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>Profilo · Ziplink Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Design tokens (extracted from Figma variables) ===== */
+  :root {
+    --primary-main: #00944e;
+    --primary-contrast: #ffffff;
+    --text-primary: rgba(0, 0, 0, 0.87);
+    --text-secondary: rgba(0, 0, 0, 0.6);
+    --text-disabled: rgba(0, 0, 0, 0.38);
+    --action-active: rgba(0, 0, 0, 0.56);
+    --action-focus: rgba(0, 0, 0, 0.12);
+    --divider: rgba(0, 0, 0, 0.12);
+    --bg: #f8f8f8;
+    --bg-paper: #ffffff;
+    --outlined: #e0e0e0;
+    --input-outline: rgba(0, 0, 0, 0.23);
+    --warning-main: #ff9900;
+    --warning-light: #ffe0b2;
+    --error-main: #dd1717;
+    --error-dark: #c20000;
+    --error-light: #ffcbce;
+    --info-light: #bae2ff;
+    --radius: 4px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+    background: #2a2a2a;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ===== Page layout (centered phone) ===== */
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    gap: 16px;
+  }
+  .page-info {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    text-align: center;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+  .page-info strong { color: #fff; font-weight: 500; }
+  .page-info kbd {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-family: inherit;
+    font-size: 11px;
+  }
+  .restart-btn {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.85);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .restart-btn:hover { background: rgba(255,255,255,0.15); }
+
+  /* ===== Phone frame ===== */
+  .phone {
+    width: 360px;
+    height: 802px;
+    background: var(--bg);
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 8px #1a1a1a,
+      0 0 0 10px #333,
+      0 30px 60px -10px rgba(0,0,0,0.7),
+      0 20px 40px -15px rgba(0,0,0,0.5);
+    isolation: isolate;
+  }
+
+  /* ===== Status bar (Android) ===== */
+  .status-bar {
+    height: 24px;
+    background: #666;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    position: relative;
+    z-index: 10;
+  }
+  .status-left { display: flex; align-items: center; gap: 4px; }
+  .status-right { display: flex; align-items: center; gap: 4px; }
+  .status-right svg { width: 14px; height: 14px; }
+  .status-battery {
+    background: rgba(255,255,255,0.9);
+    color: #666;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    height: 56px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    position: relative;
+    z-index: 5;
+  }
+  .header-btn {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.15s;
+    color: var(--action-active);
+  }
+  .header-btn:hover { background: var(--action-focus); }
+  .header-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1.25px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+
+  /* ===== Pipe info bar ===== */
+  .pipe-bar {
+    background: var(--bg);
+    padding: 3px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--divider);
+    height: 45px;
+  }
+  .pipe-bar-block { display: flex; flex-direction: column; gap: 0; }
+  .pipe-bar-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    line-height: 20px;
+    text-transform: uppercase;
+  }
+  .pipe-bar-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 20px;
+  }
+  .pipe-bar-right { text-align: right; }
+
+  /* ===== Screen container & transitions ===== */
+  .screen-area {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    overflow: hidden;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen-body::-webkit-scrollbar { width: 0; }
+
+  /* ===== Observation review screens ===== */
+  .obs-screen { padding: 0 16px; }
+  .obs-counter {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .return-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--action-active);
+  }
+  .progress {
+    height: 8px;
+    background: var(--outlined);
+    border-radius: 999px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary-main);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .obs-card {
+    margin-top: 13px;
+    background: var(--bg-paper);
+    border: 1px solid var(--outlined);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    overflow: hidden;
+  }
+  .obs-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16px;
+    background: var(--info-light);
+    color: var(--text-primary);
+  }
+  .chip.warning {
+    background: var(--warning-light);
+    color: var(--text-primary);
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+  }
+  .chip.warning svg {
+    width: 16px;
+    height: 16px;
+    color: var(--warning-main);
+  }
+  .chip.error {
+    background: var(--error-light);
+    color: var(--error-dark);
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+  }
+  .chip.error svg { width: 16px; height: 16px; color: var(--error-dark); }
+
+  .laser-btn {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--input-outline);
+    background: var(--bg-paper);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+    text-transform: capitalize;
+  }
+  .laser-btn:hover { background: var(--bg); }
+  .laser-btn svg { width: 18px; height: 18px; color: var(--action-active); }
+
+  /* Pipe video / image */
+  .pipe-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 310 / 177;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #1a3825 0%, #0a1812 40%, #050a08 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pipe-media .laser-ring {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s;
+  }
+  .pipe-media-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  .pipe-media-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+    display: none;
+    background: #000;
+  }
+  .pipe-media.playing .pipe-media-video { display: block; }
+  .pipe-media.playing .play-overlay { display: none; }
+  .pipe-media.playing .laser-ring { display: none; }
+
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 3;
+    padding: 0;
+  }
+  .play-overlay:hover .play-icon {
+    background: rgba(0,0,0,0.55);
+    transform: scale(1.05);
+  }
+
+  /* When image loads successfully, hide the CSS laser fallback */
+  .pipe-media:has(.pipe-media-img[src]:not([src=""])) .laser-ring,
+  .pipe-media:has(.pipe-media-img[src]:not([src=""]))::after {
+    display: none;
+  }
+  .pipe-media .laser-ring::before {
+    content: '';
+    width: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid #ff2030;
+    box-shadow:
+      0 0 20px rgba(255, 32, 48, 0.7),
+      inset 0 0 30px rgba(255, 32, 48, 0.2);
+    filter: blur(0.5px);
+  }
+  .pipe-media.variant-2 .laser-ring::before {
+    width: 65%;
+    transform: translateY(-3%);
+  }
+  .pipe-media.variant-3 .laser-ring::before {
+    width: 85%;
+    transform: translate(-2%, 2%);
+    border-width: 4px;
+  }
+  .pipe-media.variant-4 .laser-ring::before {
+    width: 72%;
+    transform: translateY(-5%);
+  }
+  .pipe-media.combined .laser-ring { opacity: 0.4; }
+  .pipe-media.combined::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 40%, rgba(120,90,60,0.4), transparent 50%),
+      radial-gradient(ellipse at 70% 60%, rgba(100,80,50,0.3), transparent 60%);
+    mix-blend-mode: screen;
+  }
+  .play-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .play-icon svg { width: 24px; height: 24px; color: rgba(255,255,255,0.9); margin-left: 3px; }
+  .video-label {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255,255,255,0.9);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.25px;
+  }
+  .video-label svg { width: 16px; height: 16px; }
+
+  .obs-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 0 7px;
+  }
+  .obs-value {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 32px;
+    letter-spacing: 0;
+  }
+  .obs-value.warning { color: var(--warning-main); }
+  .obs-value.error { color: var(--error-main); }
+  .obs-distance {
+    font-size: 14px;
+    color: var(--text-primary);
+    padding: 0 7px;
+    margin-top: 4px;
+    letter-spacing: 0.17px;
+  }
+
+  .divider-line {
+    height: 1px;
+    background: var(--divider);
+    margin: 16px 7px 0;
+  }
+
+  .show-q-title {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    margin-top: 12px;
+    padding: 0 7px;
+  }
+  .show-q-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 20px;
+    padding: 0 7px;
+    margin-top: 0;
+    letter-spacing: 0.17px;
+  }
+
+  .note-input {
+    width: calc(100% - 14px);
+    margin: 14px 7px 0;
+    height: 52px;
+    padding: 14px 14px;
+    background: var(--bg-paper);
+    border: 1px solid var(--input-outline);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-primary);
+    outline: none;
+    resize: none;
+    transition: border-color 0.15s;
+  }
+  .note-input:focus {
+    border-color: var(--primary-main);
+    border-width: 2px;
+    padding: 13px 13px;
+  }
+  .note-input::placeholder { color: var(--text-disabled); }
+
+  /* ===== CTAs ===== */
+  .cta-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 0 7px;
+  }
+  .cta {
+    flex: 1;
+    height: 48px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.46px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--input-outline);
+    background: var(--bg-paper);
+    color: var(--primary-main);
+    transition: all 0.15s;
+  }
+  .cta:hover { background: rgba(0, 148, 78, 0.04); }
+  .cta:active { transform: scale(0.98); }
+  .cta.primary {
+    background: var(--primary-main);
+    color: var(--primary-contrast);
+    border-color: var(--primary-main);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+  .cta.primary:hover { background: #007a40; }
+
+  /* ===== Bottom tab bar ===== */
+  .tab-bar-wrap { background: var(--bg-paper); border-top: 1px solid var(--divider); }
+  .tab-bar {
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 8px;
+    padding-bottom: 0;
+    gap: 30px;
+    position: relative;
+  }
+  .tab {
+    width: 80px;
+    height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--action-active);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    font-weight: 400;
+    transition: color 0.15s;
+  }
+  .tab svg { width: 24px; height: 24px; }
+  .tab.active {
+    color: var(--primary-main);
+    font-weight: 500;
+  }
+  .tab-indicator {
+    position: absolute;
+    top: 0;
+    width: 80px;
+    height: 3px;
+    background: var(--primary-main);
+    border-radius: 0 0 3px 3px;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .boomerang {
+    height: 48px;
+    background: var(--bg-paper);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 60px;
+    border-top: 1px solid var(--divider);
+  }
+  .boomerang span {
+    width: 18px; height: 18px;
+    color: var(--action-active);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .boomerang span svg { width: 18px; height: 18px; }
+
+  /* ===== Summary screen ===== */
+  .summary-body { padding: 0; }
+  .summary-content { padding: 16px 16px 0; }
+  .summary-headline {
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .summary-headline-num {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .summary-headline-text {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+  }
+  .summary-meta {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    letter-spacing: 0.17px;
+  }
+
+  /* Chart */
+  .chart-wrap {
+    margin-top: 16px;
+    background: var(--bg-paper);
+    border: 1px solid var(--outlined);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    position: relative;
+  }
+  .chart-wrap svg { width: 100%; height: 130px; display: block; }
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Observation list cards */
+  .obs-list-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 20px;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .obs-list-card {
+    background: var(--bg-paper);
+    border: 1px solid var(--outlined);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .obs-list-card:hover { background: rgba(0,0,0,0.02); }
+  .obs-list-card:active { background: rgba(0,0,0,0.04); }
+  .obs-list-thumb {
+    width: 55px;
+    height: 49px;
+    border-radius: var(--radius);
+    background: radial-gradient(ellipse at center, #1a3825, #050a08);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .obs-list-thumb::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    border: 1.5px solid #ff2030;
+    box-shadow: 0 0 8px rgba(255,32,48,0.6);
+    left: 0; right: 0; top: 0; bottom: 0;
+  }
+  .obs-list-thumb:has(img[src]:not([style*="none"]))::before { display: none; }
+  .obs-list-info { flex: 1; min-width: 0; }
+  .obs-list-name {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-primary);
+    line-height: 20px;
+  }
+  .obs-list-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 20px;
+    letter-spacing: 0.17px;
+  }
+  .obs-list-value {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 32px;
+    margin-left: auto;
+  }
+  .obs-list-value.warning { color: var(--warning-main); }
+  .obs-list-value.error { color: var(--error-main); }
+
+  /* Sticky CTA bar */
+  .sticky-cta {
+    background: var(--bg);
+    padding: 16px 24px;
+    border-top: 1px solid var(--divider);
+  }
+  .sticky-cta .cta { width: 100%; }
+
+  /* ===== Drawer / Bottom sheet ===== */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 20;
+  }
+  .scrim.active { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-paper);
+    border-radius: 16px 16px 0 0;
+    padding: 24px 16px 24px;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 21;
+    max-height: 70%;
+    overflow-y: auto;
+  }
+  .drawer.active { transform: translateY(0); }
+  .drawer-close {
+    position: absolute;
+    top: 4px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--action-active);
+    transition: background 0.15s;
+  }
+  .drawer-close:hover { background: var(--action-focus); }
+
+  .drawer-title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 32px;
+    letter-spacing: 0.15px;
+    margin-bottom: 8px;
+    padding-right: 40px;
+  }
+  .drawer-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    margin-bottom: 16px;
+  }
+
+  /* Share drawer specific */
+  .share-summary-card {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .share-summary-thumb {
+    width: 89px;
+    height: 65px;
+    border-radius: var(--radius);
+    background: radial-gradient(ellipse at center, #1a3825, #050a08);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .share-summary-thumb::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    border: 1.5px solid #ff2030;
+    box-shadow: 0 0 8px rgba(255,32,48,0.6);
+  }
+  .share-summary-thumb:has(img[src]:not([style*="none"]))::before { display: none; }
+  .share-summary-info { flex: 1; }
+  .share-summary-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16px;
+    margin-bottom: 4px;
+  }
+  .share-summary-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 16px;
+    margin-top: 4px;
+  }
+  .share-summary-row svg { width: 14px; height: 14px; color: var(--action-active); }
+
+  .share-actions {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .qr-code {
+    width: 200px;
+    height: 200px;
+    background: #fff;
+    border: 1px solid var(--outlined);
+    border-radius: var(--radius);
+    padding: 8px;
+    flex-shrink: 0;
+  }
+  .qr-code svg { width: 100%; height: 100%; display: block; }
+
+  .share-cards { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .share-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 1px solid transparent;
+  }
+  .share-card:hover { background: #eee; }
+  .share-card-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--action-active);
+    transition: color 0.2s;
+  }
+  .share-card-icon svg { width: 24px; height: 24px; }
+  .share-card.copied .share-card-icon { color: var(--primary-main); }
+  .share-card-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    letter-spacing: 0.15px;
+  }
+
+  /* Detail drawer */
+  .detail-drawer .drawer-title { padding-right: 40px; }
+  .detail-card {
+    background: var(--bg-paper);
+    border: 1px solid var(--outlined);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    margin-bottom: 16px;
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: absolute;
+    bottom: 130px;
+    left: 16px;
+    right: 16px;
+    background: rgba(50,50,50,0.95);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    text-align: center;
+    z-index: 30;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.active { opacity: 1; transform: translateY(0); }
+
+  /* ===== Focus styles ===== */
+  button:focus-visible { outline: 2px solid var(--primary-main); outline-offset: 2px; }
+
+  /* ===== Sticky bottom CTA wrapper ===== */
+  .screen-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--divider);
+  }
+
+  /* Inspection list scroll */
+  .inspection-scroll { padding-bottom: 16px; }
+
+  /* small helpers */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* ===== Mobile: native fullscreen rendering (no simulated phone frame) ===== */
+  @media (max-width: 500px), (pointer: coarse) and (max-width: 900px) {
+    html, body { background: var(--bg); overflow: hidden; }
+    .page {
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      gap: 0;
+      justify-content: flex-start;
+    }
+    .page-info, .restart-btn { display: none; }
+    .phone {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border-radius: 0;
+      box-shadow: none;
+      max-width: none;
+    }
+    /* Hide simulated phone chrome (real phone provides its own status bar + nav) */
+    .status-bar { display: none; }
+    .boomerang { display: none; }
+    .screen-area { top: 0; }
+
+    /* Push content below the real status bar (notch / status bar safe area) */
+    .header { padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); }
+    .drawer { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .screen-footer { padding-bottom: env(safe-area-inset-bottom); }
+
+    /* Drawers should respect height of fullscreen */
+    .drawer { max-height: 80%; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="page-info">
+    <strong>Profilo · Ziplink Prototype</strong> &nbsp;·&nbsp; Flow: review 4 observations &rarr; summary &rarr; share via QR &rarr; tap an observation for details.
+    <br><kbd>R</kbd> to restart · <kbd>L</kbd> toggle Laser/Combined view on review screens
+    <br><span style="opacity:0.6;font-size:11px;">To use real assets: place exported images next to this file in <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">./assets/</code> as <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">obs-1.jpg</code> ... <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">obs-4.jpg</code> (+ optional <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">-combined</code> versions, and <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">chart.png</code>)</span>
+  </div>
+
+  <div class="phone" id="phone">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="status-left">
+        <span>10:53</span>
+      </div>
+      <div class="status-right">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C7.59 2 4 5.59 4 10c0 2.71 1.35 5.07 3.41 6.5C8 17 9 18 9 18h6s1-1 1.59-1.5C18.65 15.07 20 12.71 20 10c0-4.41-3.59-8-8-8z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <span class="status-battery">26%</span>
+      </div>
+    </div>
+
+    <!-- Screen area -->
+    <div class="screen-area" id="screen-area">
+
+      <!-- Observation review screens (1-4) -->
+      <div class="screen active" data-screen="obs-review">
+        <div class="header">
+          <button class="header-btn" aria-label="Back" onclick="goBackFromReview()">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <div class="header-title">Observations</div>
+          <button class="header-btn" aria-label="Help">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+          </button>
+        </div>
+
+        <div class="screen-body obs-screen">
+          <div class="obs-counter">
+            <span id="obs-counter-text">1 OF 4 Observations</span>
+            <span class="return-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7h-2z"/></svg>
+            </span>
+          </div>
+          <div class="progress"><div class="progress-fill" id="progress-fill" style="width: 25%;"></div></div>
+
+          <div class="obs-card">
+            <div class="obs-card-top">
+              <span class="chip">OVALIZATION</span>
+              <button class="laser-btn" id="view-toggle-btn" onclick="toggleView()">
+                <span id="view-toggle-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </span>
+                <span id="view-toggle-label">Laser</span>
+              </button>
+            </div>
+
+            <div class="pipe-media" id="pipe-media">
+              <img class="pipe-media-img" id="pipe-media-img" alt="" onerror="this.style.display='none'" />
+              <video class="pipe-media-video" id="pipe-media-video" playsinline preload="none"></video>
+              <div class="laser-ring"></div>
+              <button class="play-overlay" id="play-overlay" onclick="playObsVideo()" aria-label="Play video">
+                <div class="play-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+                <div class="video-label">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                  <span>VIDEO</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="obs-card-meta">
+              <span class="obs-value" id="obs-value">5.6%</span>
+              <span class="chip" id="obs-chip" style="display:none;"></span>
+            </div>
+            <div class="obs-distance" id="obs-distance">8.20m • P1042</div>
+
+            <div class="divider-line"></div>
+
+            <div class="show-q-title">Show to the contractor?</div>
+            <div class="show-q-sub">Your call, based on the situation on site.</div>
+
+            <textarea class="note-input" id="note-input" placeholder="Add a note (optional)" rows="1"></textarea>
+          </div>
+
+          <div class="cta-row">
+            <button class="cta" onclick="decide('skip')">Skip</button>
+            <button class="cta primary" onclick="decide('show')">Show</button>
+          </div>
+          <div style="height: 16px;"></div>
+        </div>
+
+        <div class="screen-footer">
+          <div class="tab-bar-wrap">
+            <div class="tab-bar">
+              <button class="tab">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                <span>Inspections</span>
+              </button>
+              <button class="tab active">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                <span>Record</span>
+              </button>
+              <button class="tab">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                <span>Menu</span>
+              </button>
+              <div class="tab-indicator" style="left: 140px;"></div>
+            </div>
+            <div class="boomerang">
+              <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary screen -->
+      <div class="screen" data-screen="summary">
+        <div class="header">
+          <button class="header-btn" aria-label="Back" onclick="restart()">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <div class="header-title">Summary</div>
+          <div style="width:48px"></div>
+        </div>
+
+        <div class="pipe-bar">
+          <div class="pipe-bar-block">
+            <div class="pipe-bar-label">Pipe</div>
+            <div class="pipe-bar-value">P-2026-0418</div>
+          </div>
+          <div class="pipe-bar-block pipe-bar-right">
+            <div class="pipe-bar-label">Manholes</div>
+            <div class="pipe-bar-value">RS-111 → RS-110</div>
+          </div>
+        </div>
+
+        <div class="screen-body summary-body">
+          <div class="summary-content">
+            <div class="summary-headline">
+              <span class="summary-headline-num" id="summary-count">3</span>
+              <span class="summary-headline-text">observations to show</span>
+            </div>
+            <div class="summary-meta">Captured May 5, 2026 · 09:14</div>
+
+            <div class="chart-wrap">
+              <img src="./assets/chart.png" alt="" onerror="this.style.display='none'" style="position:absolute;inset:12px;width:calc(100% - 24px);height:130px;object-fit:contain;z-index:2;" />
+              <svg viewBox="0 0 300 130" preserveAspectRatio="none">
+                <!-- Tolerance bands -->
+                <line x1="0" y1="30" x2="300" y2="30" stroke="#dd1717" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+                <line x1="0" y1="55" x2="300" y2="55" stroke="#ff9900" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
+                <rect x="0" y="30" width="300" height="25" fill="#fff5e6" opacity="0.6"/>
+                <rect x="0" y="0" width="300" height="30" fill="#ffe6e6" opacity="0.4"/>
+                <text x="5" y="27" font-size="9" fill="#dd1717">7.5%</text>
+                <text x="5" y="52" font-size="9" fill="#ff9900">5.0%</text>
+                <!-- Center vertical line -->
+                <line x1="150" y1="0" x2="150" y2="115" stroke="#888" stroke-width="0.5" stroke-dasharray="3 3"/>
+                <!-- Area under curve (subtle green) -->
+                <path d="M 0 95 L 10 90 L 20 92 L 30 85 L 40 80 L 50 75 L 55 50 L 60 75 L 70 80 L 80 85 L 90 80 L 100 75 L 110 70 L 120 65 L 130 55 L 140 35 L 150 20 L 160 35 L 170 55 L 180 70 L 190 75 L 200 80 L 210 70 L 220 55 L 225 40 L 230 55 L 240 70 L 250 80 L 260 85 L 270 90 L 280 92 L 290 95 L 300 96 L 300 115 L 0 115 Z"
+                      fill="rgba(0, 148, 78, 0.12)"/>
+                <!-- Line chart -->
+                <path d="M 0 95 L 10 90 L 20 92 L 30 85 L 40 80 L 50 75 L 55 50 L 60 75 L 70 80 L 80 85 L 90 80 L 100 75 L 110 70 L 120 65 L 130 55 L 140 35 L 150 20 L 160 35 L 170 55 L 180 70 L 190 75 L 200 80 L 210 70 L 220 55 L 225 40 L 230 55 L 240 70 L 250 80 L 260 85 L 270 90 L 280 92 L 290 95 L 300 96"
+                      fill="none" stroke="#00944e" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Peak markers -->
+                <circle cx="55" cy="50" r="5" fill="white" stroke="#dd1717" stroke-width="2"/>
+                <circle cx="150" cy="20" r="6" fill="white" stroke="#dd1717" stroke-width="2"/>
+                <circle cx="150" cy="115" r="3" fill="#666"/>
+                <circle cx="225" cy="40" r="5" fill="white" stroke="#dd1717" stroke-width="2"/>
+              </svg>
+              <div class="chart-axis">
+                <span>0 m</span>
+                <span>38.4 m</span>
+              </div>
+            </div>
+
+            <div class="obs-list-title">Observations to show</div>
+            <div id="obs-list-container"></div>
+          </div>
+        </div>
+
+        <div class="screen-footer">
+          <div class="sticky-cta">
+            <button class="cta primary" onclick="openShareDrawer()">Share observations</button>
+          </div>
+          <div class="tab-bar-wrap">
+            <div class="tab-bar">
+              <button class="tab active">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                <span>Inspections</span>
+              </button>
+              <button class="tab">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                <span>Record</span>
+              </button>
+              <button class="tab">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                <span>Menu</span>
+              </button>
+              <div class="tab-indicator" style="left: 30px;"></div>
+            </div>
+            <div class="boomerang">
+              <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scrim + drawers (overlay) -->
+    <div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+
+    <!-- Share drawer -->
+    <div class="drawer" id="share-drawer">
+      <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+      <div class="drawer-title">Link generated</div>
+      <div class="drawer-desc">Take note that anyone with the link can see the video.</div>
+
+      <div class="share-summary-card">
+        <div class="share-summary-thumb">
+          <img src="./assets/share-thumb.jpg" alt="" onerror="this.onerror=null;this.src='./assets/obs-1.jpg';this.onerror=function(){this.style.display='none';};" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;" />
+        </div>
+        <div class="share-summary-info">
+          <div class="share-summary-title">R10 @ R11</div>
+          <div class="share-summary-row">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <span id="share-obs-count">3 Observations</span>
+          </div>
+          <div class="share-summary-row">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            <span id="share-distance">30.15m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="share-actions">
+        <div class="qr-code">
+          <!-- Fake QR code (visual only) -->
+          <svg viewBox="0 0 100 100" shape-rendering="crispEdges">
+            <rect width="100" height="100" fill="#fff"/>
+            <!-- corner finders -->
+            <rect x="4" y="4" width="20" height="20" fill="#000"/>
+            <rect x="8" y="8" width="12" height="12" fill="#fff"/>
+            <rect x="11" y="11" width="6" height="6" fill="#000"/>
+            <rect x="76" y="4" width="20" height="20" fill="#000"/>
+            <rect x="80" y="8" width="12" height="12" fill="#fff"/>
+            <rect x="83" y="11" width="6" height="6" fill="#000"/>
+            <rect x="4" y="76" width="20" height="20" fill="#000"/>
+            <rect x="8" y="80" width="12" height="12" fill="#fff"/>
+            <rect x="11" y="83" width="6" height="6" fill="#000"/>
+            <!-- random data pattern -->
+            <g fill="#000">
+              <rect x="30" y="4" width="3" height="3"/><rect x="36" y="4" width="3" height="3"/><rect x="42" y="4" width="3" height="3"/>
+              <rect x="54" y="4" width="3" height="3"/><rect x="60" y="4" width="3" height="3"/>
+              <rect x="30" y="10" width="3" height="3"/><rect x="48" y="10" width="3" height="3"/><rect x="60" y="10" width="3" height="3"/>
+              <rect x="36" y="16" width="3" height="3"/><rect x="42" y="16" width="3" height="3"/><rect x="54" y="16" width="3" height="3"/><rect x="66" y="16" width="3" height="3"/>
+              <rect x="4" y="30" width="3" height="3"/><rect x="10" y="30" width="3" height="3"/><rect x="22" y="30" width="3" height="3"/>
+              <rect x="36" y="30" width="3" height="3"/><rect x="48" y="30" width="3" height="3"/><rect x="54" y="30" width="3" height="3"/><rect x="66" y="30" width="3" height="3"/><rect x="78" y="30" width="3" height="3"/><rect x="90" y="30" width="3" height="3"/>
+              <rect x="4" y="36" width="3" height="3"/><rect x="16" y="36" width="3" height="3"/><rect x="28" y="36" width="3" height="3"/><rect x="40" y="36" width="3" height="3"/><rect x="60" y="36" width="3" height="3"/><rect x="72" y="36" width="3" height="3"/><rect x="84" y="36" width="3" height="3"/>
+              <rect x="10" y="42" width="3" height="3"/><rect x="22" y="42" width="3" height="3"/><rect x="34" y="42" width="3" height="3"/><rect x="46" y="42" width="3" height="3"/><rect x="58" y="42" width="3" height="3"/><rect x="70" y="42" width="3" height="3"/><rect x="82" y="42" width="3" height="3"/><rect x="94" y="42" width="3" height="3"/>
+              <rect x="4" y="48" width="3" height="3"/><rect x="16" y="48" width="3" height="3"/><rect x="40" y="48" width="3" height="3"/><rect x="52" y="48" width="3" height="3"/><rect x="64" y="48" width="3" height="3"/><rect x="76" y="48" width="3" height="3"/><rect x="88" y="48" width="3" height="3"/>
+              <rect x="10" y="54" width="3" height="3"/><rect x="28" y="54" width="3" height="3"/><rect x="40" y="54" width="3" height="3"/><rect x="46" y="54" width="3" height="3"/><rect x="58" y="54" width="3" height="3"/><rect x="76" y="54" width="3" height="3"/><rect x="88" y="54" width="3" height="3"/>
+              <rect x="4" y="60" width="3" height="3"/><rect x="22" y="60" width="3" height="3"/><rect x="34" y="60" width="3" height="3"/><rect x="52" y="60" width="3" height="3"/><rect x="64" y="60" width="3" height="3"/><rect x="70" y="60" width="3" height="3"/><rect x="82" y="60" width="3" height="3"/><rect x="94" y="60" width="3" height="3"/>
+              <rect x="16" y="66" width="3" height="3"/><rect x="28" y="66" width="3" height="3"/><rect x="40" y="66" width="3" height="3"/><rect x="46" y="66" width="3" height="3"/><rect x="58" y="66" width="3" height="3"/><rect x="76" y="66" width="3" height="3"/>
+              <rect x="30" y="76" width="3" height="3"/><rect x="42" y="76" width="3" height="3"/><rect x="48" y="76" width="3" height="3"/><rect x="60" y="76" width="3" height="3"/><rect x="66" y="76" width="3" height="3"/>
+              <rect x="36" y="82" width="3" height="3"/><rect x="48" y="82" width="3" height="3"/><rect x="54" y="82" width="3" height="3"/><rect x="66" y="82" width="3" height="3"/>
+              <rect x="30" y="88" width="3" height="3"/><rect x="42" y="88" width="3" height="3"/><rect x="60" y="88" width="3" height="3"/><rect x="72" y="88" width="3" height="3"/>
+              <rect x="36" y="94" width="3" height="3"/><rect x="54" y="94" width="3" height="3"/><rect x="66" y="94" width="3" height="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="share-cards">
+          <div class="share-card" id="copy-card" onclick="copyLink()">
+            <div class="share-card-icon" id="copy-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </div>
+            <div class="share-card-label" id="copy-label">Copy link</div>
+          </div>
+          <div class="share-card" onclick="showToast('More options coming soon')">
+            <div class="share-card-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+            </div>
+            <div class="share-card-label">More</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail drawer -->
+    <div class="drawer detail-drawer" id="detail-drawer">
+      <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+      <div class="drawer-title">Ovalization</div>
+
+      <div class="detail-card">
+        <div class="obs-card-top">
+          <span class="chip">OVALIZATION</span>
+          <button class="laser-btn" id="detail-view-toggle" onclick="toggleDetailView()">
+            <span id="detail-view-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <span id="detail-view-label">Combined view</span>
+          </button>
+        </div>
+
+        <div class="pipe-media" id="detail-pipe-media">
+          <img class="pipe-media-img" id="detail-pipe-media-img" alt="" onerror="this.style.display='none'" />
+          <video class="pipe-media-video" id="detail-pipe-media-video" playsinline preload="none"></video>
+          <div class="laser-ring"></div>
+          <button class="play-overlay" id="detail-play-overlay" onclick="playDetailVideo()" aria-label="Play video">
+            <div class="play-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+            <div class="video-label">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+              <span>VIDEO</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="obs-card-meta">
+          <span class="obs-value" id="detail-value">5.6%</span>
+          <span class="chip" id="detail-chip" style="display:none;"></span>
+        </div>
+        <div class="obs-distance" id="detail-distance">8.20m • P1042</div>
+      </div>
+
+      <div style="background: var(--bg-paper); border: 1px solid var(--outlined); border-radius: 8px; padding: 12px; min-height: 77px;">
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Notes</div>
+        <div id="detail-notes" style="font-size: 14px; color: var(--text-primary); line-height: 1.4;">Lorem ipsum<br>Lorem ipsum</div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <button class="restart-btn" onclick="restart()">Restart prototype</button>
+</div>
+
+<script>
+  // ===== Data model =====
+  const observations = [
+    { id: 1, type: 'OVALIZATION', distance: '8.20m', position: 'P1042', value: 5.6, severity: 'warning', chip: 'Within tolerance', variant: 1 },
+    { id: 2, type: 'OVALIZATION', distance: '19.20m', position: 'P1042', value: 1.5, severity: 'normal', chip: null, variant: 2 },
+    { id: 3, type: 'OVALIZATION', distance: '21.55m', position: 'P1042', value: 9.6, severity: 'error', chip: 'Out of tolerance', variant: 3 },
+    { id: 4, type: 'OVALIZATION', distance: '34.5m', position: 'P1042', value: 5.9, severity: 'warning', chip: 'Within tolerance', variant: 4 }
+  ];
+
+  // ===== State =====
+  let state = {
+    currentIndex: 0,
+    decisions: {},
+    notes: {},
+    viewMode: 'laser', // 'laser' or 'combined'
+    detailObs: null,
+    detailViewMode: 'laser',
+    copied: false
+  };
+
+  // ===== Screen navigation =====
+  function goTo(screenName) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`[data-screen="${screenName}"]`);
+    if (target) target.classList.add('active');
+  }
+
+  // ===== Asset loading =====
+  // Tries `./assets/obs-N.jpg` (laser) or `./assets/obs-N-combined.jpg` (combined view).
+  // If the file doesn't exist, the img is hidden by onerror and the CSS gradient stays visible.
+  function setMediaImage(imgId, obsId, viewMode) {
+    const img = document.getElementById(imgId);
+    if (!img) return;
+    const suffix = viewMode === 'combined' ? '-combined' : '';
+    const src = `./assets/obs-${obsId}${suffix}.jpg`;
+    img.style.display = '';
+    img.src = src;
+  }
+
+  // ===== Video playback =====
+  function playObsVideo() {
+    const obs = observations[state.currentIndex];
+    playVideo('pipe-media', 'pipe-media-video', obs.id);
+  }
+
+  function playDetailVideo() {
+    if (!state.detailObs) return;
+    playVideo('detail-pipe-media', 'detail-pipe-media-video', state.detailObs.id);
+  }
+
+  function playVideo(mediaId, videoId, obsId) {
+    const media = document.getElementById(mediaId);
+    const video = document.getElementById(videoId);
+    if (!media || !video) return;
+    video.src = `./assets/obs-${obsId}.mp4`;
+    video.controls = true;
+    media.classList.add('playing');
+    video.play().catch(err => {
+      // If video fails (file missing or codec issue), revert silently
+      console.warn('Video play failed:', err);
+      stopVideo(mediaId, videoId);
+    });
+    // When ended, return to thumbnail state
+    video.onended = () => stopVideo(mediaId, videoId);
+  }
+
+  function stopVideo(mediaId, videoId) {
+    const media = document.getElementById(mediaId);
+    const video = document.getElementById(videoId);
+    if (!media || !video) return;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    media.classList.remove('playing');
+  }
+
+  function stopAllVideos() {
+    stopVideo('pipe-media', 'pipe-media-video');
+    stopVideo('detail-pipe-media', 'detail-pipe-media-video');
+  }
+
+  function renderObservation() {
+    const obs = observations[state.currentIndex];
+    const total = observations.length;
+    const idx = state.currentIndex + 1;
+
+    document.getElementById('obs-counter-text').textContent = `${idx} OF ${total} Observations`;
+    document.getElementById('progress-fill').style.width = `${(idx / total) * 100}%`;
+
+    // Value + chip
+    const valueEl = document.getElementById('obs-value');
+    valueEl.textContent = `${obs.value}%`;
+    valueEl.className = 'obs-value';
+    if (obs.severity === 'warning') valueEl.classList.add('warning');
+    if (obs.severity === 'error') valueEl.classList.add('error');
+
+    const chipEl = document.getElementById('obs-chip');
+    if (obs.chip) {
+      chipEl.style.display = 'inline-flex';
+      chipEl.className = `chip ${obs.severity}`;
+      const iconSvg = obs.severity === 'error'
+        ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+      chipEl.innerHTML = `${iconSvg}<span>${obs.chip}</span>`;
+    } else {
+      chipEl.style.display = 'none';
+    }
+
+    document.getElementById('obs-distance').textContent = `${obs.distance} • ${obs.position}`;
+
+    // Pipe media variant
+    const media = document.getElementById('pipe-media');
+    media.className = `pipe-media variant-${obs.variant}` + (state.viewMode === 'combined' ? ' combined' : '');
+
+    // Set image source (will fall back to CSS gradient if image fails to load)
+    setMediaImage('pipe-media-img', obs.id, state.viewMode);
+
+    // Note input
+    const noteInput = document.getElementById('note-input');
+    noteInput.value = state.notes[obs.id] || '';
+
+    // Reset view mode label
+    updateViewToggle();
+  }
+
+  function updateViewToggle() {
+    const label = document.getElementById('view-toggle-label');
+    const icon = document.getElementById('view-toggle-icon');
+    if (state.viewMode === 'laser') {
+      label.textContent = 'Laser';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    } else {
+      label.textContent = 'Combined';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    }
+  }
+
+  function toggleView() {
+    stopVideo('pipe-media', 'pipe-media-video');
+    state.viewMode = state.viewMode === 'laser' ? 'combined' : 'laser';
+    const media = document.getElementById('pipe-media');
+    media.classList.toggle('combined', state.viewMode === 'combined');
+    const obs = observations[state.currentIndex];
+    setMediaImage('pipe-media-img', obs.id, state.viewMode);
+    updateViewToggle();
+  }
+
+  function decide(choice) {
+    const obs = observations[state.currentIndex];
+    state.decisions[obs.id] = choice;
+    state.notes[obs.id] = document.getElementById('note-input').value;
+    stopAllVideos();
+
+    if (state.currentIndex < observations.length - 1) {
+      state.currentIndex++;
+      // brief transition feel
+      renderObservation();
+    } else {
+      // All observations reviewed → go to summary
+      renderSummary();
+      goTo('summary');
+    }
+  }
+
+  function goBackFromReview() {
+    stopAllVideos();
+    if (state.currentIndex > 0) {
+      state.currentIndex--;
+      renderObservation();
+    }
+    // If on obs 1, back button is a no-op (no upstream screen in this prototype)
+  }
+
+  // ===== Summary =====
+  function renderSummary() {
+    const shown = observations.filter(o => state.decisions[o.id] === 'show');
+    document.getElementById('summary-count').textContent = shown.length;
+
+    const container = document.getElementById('obs-list-container');
+    container.innerHTML = '';
+
+    shown.forEach(obs => {
+      const card = document.createElement('div');
+      card.className = 'obs-list-card';
+      card.onclick = () => openDetailDrawer(obs.id);
+
+      const severityClass = obs.severity === 'error' ? 'error' : (obs.severity === 'warning' ? 'warning' : '');
+
+      card.innerHTML = `
+        <div class="obs-list-thumb">
+          <img src="./assets/obs-${obs.id}-thumb.jpg" alt="" onerror="this.onerror=null;this.src='./assets/obs-${obs.id}.jpg';this.onerror=function(){this.style.display='none';};" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;" />
+        </div>
+        <div class="obs-list-info">
+          <div class="obs-list-name">Ovalization · ${obs.distance}</div>
+          <div class="obs-list-sub">Tap to see details</div>
+        </div>
+        <div class="obs-list-value ${severityClass}">${obs.value}%</div>
+      `;
+      container.appendChild(card);
+    });
+
+    if (shown.length === 0) {
+      container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 24px; font-size: 14px;">No observations selected. Restart to try again.</div>';
+    }
+
+    // Update share drawer info
+    const totalDistance = shown.reduce((sum, o) => sum + parseFloat(o.distance), 0).toFixed(2);
+    document.getElementById('share-obs-count').textContent = `${shown.length} Observation${shown.length === 1 ? '' : 's'}`;
+    document.getElementById('share-distance').textContent = `${(shown[shown.length - 1] ? parseFloat(shown[shown.length - 1].distance) - parseFloat(shown[0].distance) : 0).toFixed(2)}m`;
+  }
+
+  // ===== Drawers =====
+  function openShareDrawer() {
+    state.copied = false;
+    updateCopyButton();
+    document.getElementById('scrim').classList.add('active');
+    document.getElementById('share-drawer').classList.add('active');
+  }
+
+  function openDetailDrawer(obsId) {
+    const obs = observations.find(o => o.id === obsId);
+    if (!obs) return;
+    state.detailObs = obs;
+    state.detailViewMode = 'laser';
+    renderDetailDrawer();
+    document.getElementById('scrim').classList.add('active');
+    document.getElementById('detail-drawer').classList.add('active');
+  }
+
+  function renderDetailDrawer() {
+    const obs = state.detailObs;
+    if (!obs) return;
+
+    // Title
+    document.querySelector('#detail-drawer .drawer-title').textContent = obs.type.charAt(0) + obs.type.slice(1).toLowerCase();
+
+    // Value
+    const valueEl = document.getElementById('detail-value');
+    valueEl.textContent = `${obs.value}%`;
+    valueEl.className = 'obs-value';
+    if (obs.severity === 'warning') valueEl.classList.add('warning');
+    if (obs.severity === 'error') valueEl.classList.add('error');
+
+    // Chip
+    const chipEl = document.getElementById('detail-chip');
+    if (obs.chip) {
+      chipEl.style.display = 'inline-flex';
+      chipEl.className = `chip ${obs.severity}`;
+      const iconSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+      chipEl.innerHTML = `${iconSvg}<span>${obs.chip}</span>`;
+    } else {
+      chipEl.style.display = 'none';
+    }
+
+    // Distance
+    document.getElementById('detail-distance').textContent = `${obs.distance} • ${obs.position}`;
+
+    // Media variant
+    const media = document.getElementById('detail-pipe-media');
+    media.className = `pipe-media variant-${obs.variant}` + (state.detailViewMode === 'combined' ? ' combined' : '');
+    setMediaImage('detail-pipe-media-img', obs.id, state.detailViewMode);
+
+    // Notes
+    const userNote = state.notes[obs.id];
+    document.getElementById('detail-notes').innerHTML = userNote
+      ? userNote.replace(/\n/g, '<br>')
+      : '<span style="color: var(--text-disabled);">No notes added</span>';
+
+    // View toggle label
+    const label = document.getElementById('detail-view-label');
+    label.textContent = state.detailViewMode === 'laser' ? 'Combined view' : 'Laser view';
+  }
+
+  function toggleDetailView() {
+    stopVideo('detail-pipe-media', 'detail-pipe-media-video');
+    state.detailViewMode = state.detailViewMode === 'laser' ? 'combined' : 'laser';
+    renderDetailDrawer();
+  }
+
+  function closeDrawer() {
+    stopAllVideos();
+    document.getElementById('scrim').classList.remove('active');
+    document.getElementById('share-drawer').classList.remove('active');
+    document.getElementById('detail-drawer').classList.remove('active');
+  }
+
+  // ===== Copy link =====
+  async function copyLink() {
+    const fakeLink = 'https://ziplink.ca/share/3kqB2nP-2026-0418';
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(fakeLink);
+      }
+    } catch (e) { /* silent */ }
+    state.copied = true;
+    updateCopyButton();
+  }
+
+  function updateCopyButton() {
+    const card = document.getElementById('copy-card');
+    const icon = document.getElementById('copy-icon');
+    const label = document.getElementById('copy-label');
+    if (state.copied) {
+      card.classList.add('copied');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      label.textContent = 'Copied';
+    } else {
+      card.classList.remove('copied');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+      label.textContent = 'Copy link';
+    }
+  }
+
+  // ===== Toast =====
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('active');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('active'), 2200);
+  }
+
+  // ===== Misc =====
+  function restart() {
+    stopAllVideos();
+    state = {
+      currentIndex: 0,
+      decisions: {},
+      notes: {},
+      viewMode: 'laser',
+      detailObs: null,
+      detailViewMode: 'laser',
+      copied: false
+    };
+    closeDrawer();
+    renderObservation();
+    goTo('obs-review');
+  }
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.key === 'r' || e.key === 'R') restart();
+    if ((e.key === 'l' || e.key === 'L')) {
+      const reviewActive = document.querySelector('[data-screen="obs-review"]').classList.contains('active');
+      if (reviewActive) toggleView();
+    }
+  });
+
+  // Init
+  renderObservation();
+</script>
+
+</body>
+</html>
