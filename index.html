@@ -230,13 +230,24 @@
     justify-content: space-between;
     align-items: center;
   }
-  .return-icon {
-    width: 24px;
-    height: 24px;
+  .return-btn {
+    width: 32px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--action-active);
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.15s, opacity 0.15s;
+    padding: 0;
+  }
+  .return-btn:hover:not(:disabled) { background: var(--action-focus); }
+  .return-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
   }
   .progress {
     height: 8px;
@@ -463,6 +474,7 @@
   }
   .obs-value.warning { color: var(--warning-main); }
   .obs-value.error { color: var(--error-main); }
+  .obs-value.normal { color: #9e9e9e; }
   .obs-distance {
     font-size: 14px;
     color: var(--text-primary);
@@ -720,6 +732,7 @@
   }
   .obs-list-value.warning { color: var(--warning-main); }
   .obs-list-value.error { color: var(--error-main); }
+  .obs-list-value.normal { color: #9e9e9e; }
 
   /* Sticky CTA bar */
   .sticky-cta {
@@ -898,6 +911,216 @@
     margin-bottom: 16px;
   }
 
+  /* ===== Record / Begin inspection screen ===== */
+  .record-top {
+    background: #424242;
+    color: rgba(255, 255, 255, 0.95);
+    padding: 16px 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .record-header-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .record-header-icons {
+    display: flex;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .record-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .record-status strong {
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+  .record-status-icons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .record-illustration {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 12px 0;
+    padding: 0 20px;
+  }
+  .record-device {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .record-device-name {
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.6);
+    text-underline-offset: 3px;
+  }
+  .record-badges {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .record-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+  .record-badge-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--warning-main);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .record-badge-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .record-bottom {
+    flex: 1;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 24px 32px;
+    gap: 8px;
+  }
+  .record-bottom-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-primary);
+    letter-spacing: 0.15px;
+  }
+  .record-bottom-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    letter-spacing: 0.17px;
+  }
+  .record-cta {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--primary-main);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 0 0 12px rgba(0, 148, 78, 0.12),
+      0 4px 12px rgba(0, 148, 78, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .record-cta:hover {
+    transform: scale(1.05);
+    box-shadow:
+      0 0 0 14px rgba(0, 148, 78, 0.16),
+      0 6px 16px rgba(0, 148, 78, 0.4);
+  }
+  .record-cta:active { transform: scale(0.96); }
+  .record-cta svg { margin-left: 6px; }
+
+  /* ===== Analyzing screen ===== */
+  .analyzing-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 32px;
+    text-align: center;
+  }
+  .analyzing-animation {
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .analyzing-ring {
+    transform-origin: 100px 100px;
+    animation: analyzing-ring-spin 3s linear infinite;
+  }
+  .analyzing-pulse {
+    transform-origin: 100px 100px;
+    animation: analyzing-pulse 1.8s ease-in-out infinite;
+  }
+  .analyzing-scan {
+    transform-origin: 100px 100px;
+    animation: analyzing-ring-spin 2s linear infinite;
+  }
+  @keyframes analyzing-ring-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes analyzing-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.3); opacity: 0; }
+  }
+  .analyzing-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-primary);
+    letter-spacing: 0.15px;
+    margin-bottom: 8px;
+  }
+  .analyzing-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: 0.17px;
+    margin-bottom: 32px;
+    min-height: 20px;
+    transition: opacity 0.25s;
+  }
+  .analyzing-progress-bar {
+    width: 100%;
+    max-width: 240px;
+    height: 4px;
+    background: var(--outlined);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .analyzing-progress-fill {
+    height: 100%;
+    background: var(--primary-main);
+    border-radius: 999px;
+    transition: width 0.2s linear;
+  }
+  .analyzing-progress-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* ===== Toast ===== */
   .toast {
     position: absolute;
@@ -972,7 +1195,7 @@
 
 <div class="page">
   <div class="page-info">
-    <strong>Profilo · Ziplink Prototype</strong> &nbsp;·&nbsp; Flow: review 4 observations &rarr; summary &rarr; share via QR &rarr; tap an observation for details.
+    <strong>Profilo · Ziplink Prototype</strong> &nbsp;·&nbsp; Full flow: record &rarr; analysis &rarr; review 4 observations &rarr; summary &rarr; share via QR
     <br><kbd>R</kbd> to restart · <kbd>L</kbd> toggle Laser/Combined view on review screens
     <br><span style="opacity:0.6;font-size:11px;">To use real assets: place exported images next to this file in <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">./assets/</code> as <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">obs-1.jpg</code> ... <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">obs-4.jpg</code> (+ optional <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">-combined</code> versions, and <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:2px;">chart.png</code>)</span>
   </div>
@@ -994,8 +1217,150 @@
     <!-- Screen area -->
     <div class="screen-area" id="screen-area">
 
+      <!-- Record / Begin inspection screen -->
+      <div class="screen active" data-screen="record">
+        <div class="record-top">
+          <div class="record-header">
+            <div class="record-header-title">ZIPCAM 360</div>
+            <div class="record-header-icons">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><polyline points="12 7 12 12 15 14"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4.03 3 9 3s9-1.34 9-3v-6"/></svg>
+            </div>
+          </div>
+          <div class="record-status">
+            <strong>CONNECTED</strong>
+            <span class="record-status-icons">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3-4 10-4 10 4 10 4"/><path d="M5 16s2-2 7-2 7 2 7 2"/><circle cx="12" cy="19" r="1"/></svg>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M21 6l-9 13L3 6z" opacity="0.6"/><path d="M17 3h4v4"/></svg>
+            </span>
+          </div>
+
+          <div class="record-illustration">
+            <!-- ZipCam line art SVG (simplified) -->
+            <svg viewBox="0 0 320 140" width="100%" height="140" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Camera arm (top right) -->
+              <path d="M 240 50 L 280 30 L 295 30 L 295 40 L 280 40 L 245 60" stroke-width="1.4"/>
+              <circle cx="297" cy="35" r="4" fill="white" stroke="none"/>
+              <!-- Sensor head -->
+              <path d="M 225 50 L 250 45 L 250 65 L 225 60 Z"/>
+              <circle cx="237" cy="55" r="3"/>
+              <!-- Vertical riser -->
+              <path d="M 195 110 L 195 70 L 225 50"/>
+              <path d="M 210 110 L 210 75 L 235 60"/>
+              <!-- Main chassis -->
+              <path d="M 40 110 L 270 110 L 280 100 L 280 90 L 70 90 L 60 100 L 50 100 L 40 110 Z"/>
+              <path d="M 80 100 L 250 100"/>
+              <!-- Front (left) -->
+              <path d="M 40 110 L 25 105 L 20 95 L 30 88 L 50 92"/>
+              <!-- Wheels (green) -->
+              <circle cx="70" cy="115" r="18" stroke="#00944e" stroke-width="6" fill="none"/>
+              <circle cx="70" cy="115" r="6" fill="#00944e" stroke="none"/>
+              <circle cx="200" cy="115" r="18" stroke="#00944e" stroke-width="6" fill="none"/>
+              <circle cx="200" cy="115" r="6" fill="#00944e" stroke="none"/>
+              <circle cx="260" cy="115" r="14" stroke="#00944e" stroke-width="5" fill="none"/>
+              <circle cx="260" cy="115" r="5" fill="#00944e" stroke="none"/>
+              <!-- Small detail lines on chassis -->
+              <path d="M 100 95 L 160 95" opacity="0.5"/>
+              <path d="M 175 95 L 230 95" opacity="0.5"/>
+            </svg>
+          </div>
+
+          <div class="record-device">
+            <span class="record-device-name">ZipCam-bench3</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" opacity="0.7"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></svg>
+          </div>
+
+          <div class="record-badges">
+            <span class="record-badge">
+              <span class="record-badge-icon battery"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></span>
+              <span>14%</span>
+            </span>
+            <span class="record-badge">
+              <span class="record-badge-icon time"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span>
+              <span>15 min. left</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="record-bottom">
+          <div class="record-bottom-title">Begin inspection</div>
+          <div class="record-bottom-sub">Tap to begin</div>
+          <button class="record-cta" onclick="startInspection()" aria-label="Begin inspection">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+
+        <div class="screen-footer">
+          <div class="tab-bar-wrap">
+            <div class="tab-bar">
+              <button class="tab">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                <span>Inspections</span>
+              </button>
+              <button class="tab active">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                <span>Record</span>
+              </button>
+              <button class="tab">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                <span>Menu</span>
+              </button>
+              <div class="tab-indicator" style="left: 140px;"></div>
+            </div>
+            <div class="boomerang">
+              <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyzing screen -->
+      <div class="screen" data-screen="analyzing">
+        <div class="header">
+          <div style="width:48px"></div>
+          <div class="header-title">Analysis</div>
+          <div style="width:48px"></div>
+        </div>
+
+        <div class="screen-body analyzing-body">
+          <div class="analyzing-animation">
+            <svg viewBox="0 0 200 200" width="160" height="160">
+              <defs>
+                <radialGradient id="pipeGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1a3825"/>
+                  <stop offset="60%" stop-color="#0a1812"/>
+                  <stop offset="100%" stop-color="#050a08"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="90" fill="url(#pipeGrad)"/>
+              <!-- Rotating laser ring -->
+              <g class="analyzing-ring">
+                <circle cx="100" cy="100" r="60" fill="none" stroke="#ff2030" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.95"/>
+              </g>
+              <!-- Pulsing inner circle -->
+              <circle class="analyzing-pulse" cx="100" cy="100" r="32" fill="none" stroke="#00944e" stroke-width="2"/>
+              <!-- Center dot -->
+              <circle cx="100" cy="100" r="6" fill="#00944e"/>
+              <!-- Scan line -->
+              <line class="analyzing-scan" x1="100" y1="100" x2="100" y2="20" stroke="#ff2030" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="analyzing-title">Analyzing inspection</div>
+          <div class="analyzing-sub" id="analyzing-status">Processing video frames...</div>
+
+          <div class="analyzing-progress-bar">
+            <div class="analyzing-progress-fill" id="analyzing-progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="analyzing-progress-text"><span id="analyzing-progress-pct">0</span>%</div>
+        </div>
+      </div>
+
       <!-- Observation review screens (1-4) -->
-      <div class="screen active" data-screen="obs-review">
+      <div class="screen" data-screen="obs-review">
         <div class="header">
           <button class="header-btn" aria-label="Back" onclick="goBackFromReview()">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
@@ -1009,9 +1374,9 @@
         <div class="screen-body obs-screen">
           <div class="obs-counter">
             <span id="obs-counter-text">1 OF 4 Observations</span>
-            <span class="return-icon">
+            <button class="return-btn" id="obs-prev-btn" onclick="goToPreviousObs()" aria-label="Previous observation">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7h-2z"/></svg>
-            </span>
+            </button>
           </div>
           <div class="progress"><div class="progress-fill" id="progress-fill" style="width: 25%;"></div></div>
 
@@ -1119,29 +1484,25 @@
               <img src="./assets/chart.png" alt="" onerror="this.style.display='none'" style="position:absolute;inset:12px;width:calc(100% - 24px);height:130px;object-fit:contain;z-index:2;" />
               <svg viewBox="0 0 300 130" preserveAspectRatio="none">
                 <!-- Tolerance bands -->
+                <rect x="0" y="0" width="300" height="30" fill="#ffe6e6" opacity="0.4"/>
+                <rect x="0" y="30" width="300" height="25" fill="#fff5e6" opacity="0.6"/>
                 <line x1="0" y1="30" x2="300" y2="30" stroke="#dd1717" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
                 <line x1="0" y1="55" x2="300" y2="55" stroke="#ff9900" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
-                <rect x="0" y="30" width="300" height="25" fill="#fff5e6" opacity="0.6"/>
-                <rect x="0" y="0" width="300" height="30" fill="#ffe6e6" opacity="0.4"/>
-                <text x="5" y="27" font-size="9" fill="#dd1717">7.5%</text>
-                <text x="5" y="52" font-size="9" fill="#ff9900">5.0%</text>
-                <!-- Center vertical line -->
-                <line x1="150" y1="0" x2="150" y2="115" stroke="#888" stroke-width="0.5" stroke-dasharray="3 3"/>
-                <!-- Area under curve (subtle green) -->
-                <path d="M 0 95 L 10 90 L 20 92 L 30 85 L 40 80 L 50 75 L 55 50 L 60 75 L 70 80 L 80 85 L 90 80 L 100 75 L 110 70 L 120 65 L 130 55 L 140 35 L 150 20 L 160 35 L 170 55 L 180 70 L 190 75 L 200 80 L 210 70 L 220 55 L 225 40 L 230 55 L 240 70 L 250 80 L 260 85 L 270 90 L 280 92 L 290 95 L 300 96 L 300 115 L 0 115 Z"
-                      fill="rgba(0, 148, 78, 0.12)"/>
-                <!-- Line chart -->
-                <path d="M 0 95 L 10 90 L 20 92 L 30 85 L 40 80 L 50 75 L 55 50 L 60 75 L 70 80 L 80 85 L 90 80 L 100 75 L 110 70 L 120 65 L 130 55 L 140 35 L 150 20 L 160 35 L 170 55 L 180 70 L 190 75 L 200 80 L 210 70 L 220 55 L 225 40 L 230 55 L 240 70 L 250 80 L 260 85 L 270 90 L 280 92 L 290 95 L 300 96"
-                      fill="none" stroke="#00944e" stroke-width="1.5" stroke-linejoin="round"/>
-                <!-- Peak markers -->
-                <circle cx="55" cy="50" r="5" fill="white" stroke="#dd1717" stroke-width="2"/>
-                <circle cx="150" cy="20" r="6" fill="white" stroke="#dd1717" stroke-width="2"/>
-                <circle cx="150" cy="115" r="3" fill="#666"/>
-                <circle cx="225" cy="40" r="5" fill="white" stroke="#dd1717" stroke-width="2"/>
+                <text x="5" y="27" font-size="9" fill="#dd1717" font-weight="500">7.5%</text>
+                <text x="5" y="52" font-size="9" fill="#ff9900" font-weight="500">5.0%</text>
+                <text x="5" y="113" font-size="9" fill="#9e9e9e" font-weight="500">0%</text>
+                <!-- Center vertical line + marker on curve (decorative current-position indicator) -->
+                <line x1="150" y1="5" x2="150" y2="120" stroke="#9e9e9e" stroke-width="0.6" stroke-dasharray="3 3"/>
+                <!-- Dynamic curve area + line + center indicator + markers populated by renderChart() -->
+                <path id="chart-area" fill="rgba(0, 148, 78, 0.12)" d=""/>
+                <path id="chart-line" fill="none" stroke="#00944e" stroke-width="1.5" stroke-linejoin="round" d=""/>
+                <circle id="chart-center-halo" cx="150" cy="95" r="8" fill="#666" opacity="0.18"/>
+                <circle id="chart-center-marker" cx="150" cy="95" r="3.5" fill="white" stroke="#666" stroke-width="1.5"/>
+                <g id="chart-markers"></g>
               </svg>
               <div class="chart-axis">
                 <span>0 m</span>
-                <span>38.4 m</span>
+                <span id="chart-axis-max">38.4 m</span>
               </div>
             </div>
 
@@ -1342,6 +1703,71 @@
     if (target) target.classList.add('active');
   }
 
+  // ===== Inspection start + analysis animation =====
+  let analysisTimer = null;
+  function startInspection() {
+    goTo('analyzing');
+    runAnalysisAnimation();
+  }
+
+  function runAnalysisAnimation() {
+    // Reset state
+    if (analysisTimer) clearInterval(analysisTimer);
+
+    const stages = [
+      { pct: 0, label: 'Processing video frames...' },
+      { pct: 28, label: 'Detecting ovalizations...' },
+      { pct: 55, label: 'Computing pipe measurements...' },
+      { pct: 82, label: 'Generating observations...' }
+    ];
+    let progress = 0;
+    let currentStageIdx = 0;
+
+    const fill = document.getElementById('analyzing-progress-fill');
+    const pctText = document.getElementById('analyzing-progress-pct');
+    const status = document.getElementById('analyzing-status');
+
+    fill.style.width = '0%';
+    pctText.textContent = '0';
+    status.textContent = stages[0].label;
+
+    // Total duration ~5 seconds. 50 ticks * 100ms = 5000ms.
+    analysisTimer = setInterval(() => {
+      progress += 2;
+      if (progress > 100) progress = 100;
+
+      fill.style.width = progress + '%';
+      pctText.textContent = progress;
+
+      // Update stage label when crossing thresholds
+      for (let i = stages.length - 1; i >= 0; i--) {
+        if (progress >= stages[i].pct && currentStageIdx < i) {
+          currentStageIdx = i;
+          status.style.opacity = '0';
+          setTimeout(() => {
+            status.textContent = stages[i].label;
+            status.style.opacity = '1';
+          }, 200);
+          break;
+        }
+      }
+
+      if (progress >= 100) {
+        clearInterval(analysisTimer);
+        analysisTimer = null;
+        setTimeout(() => {
+          // Reset review state and start at obs 1
+          state.currentIndex = 0;
+          state.decisions = {};
+          state.notes = {};
+          state.viewMode = 'laser';
+          renderObservation();
+          goTo('obs-review');
+        }, 700);
+      }
+    }, 100);
+  }
+
   // ===== Asset loading =====
   // Tries `./assets/obs-N.jpg` (laser) or `./assets/obs-N-combined.jpg` (combined view).
   // If the file doesn't exist, the img is hidden by onerror and the CSS gradient stays visible.
@@ -1403,6 +1829,8 @@
 
     document.getElementById('obs-counter-text').textContent = `${idx} OF ${total} Observations`;
     document.getElementById('progress-fill').style.width = `${(idx / total) * 100}%`;
+    // Disable the return arrow on obs 1 (no previous observation)
+    document.getElementById('obs-prev-btn').disabled = (state.currentIndex === 0);
 
     // Value + chip
     const valueEl = document.getElementById('obs-value');
@@ -1410,6 +1838,7 @@
     valueEl.className = 'obs-value';
     if (obs.severity === 'warning') valueEl.classList.add('warning');
     if (obs.severity === 'error') valueEl.classList.add('error');
+    if (obs.severity === 'normal') valueEl.classList.add('normal');
 
     const chipEl = document.getElementById('obs-chip');
     if (obs.chip) {
@@ -1479,19 +1908,33 @@
     }
   }
 
+  function goToPreviousObs() {
+    if (state.currentIndex === 0) return;
+    // Save current note before navigating away
+    const currentObs = observations[state.currentIndex];
+    state.notes[currentObs.id] = document.getElementById('note-input').value;
+    stopAllVideos();
+    state.currentIndex--;
+    renderObservation();
+  }
+
   function goBackFromReview() {
     stopAllVideos();
     if (state.currentIndex > 0) {
       state.currentIndex--;
       renderObservation();
+    } else {
+      // From obs 1, go back to the record screen (start of flow)
+      goTo('record');
     }
-    // If on obs 1, back button is a no-op (no upstream screen in this prototype)
   }
 
   // ===== Summary =====
   function renderSummary() {
     const shown = observations.filter(o => state.decisions[o.id] === 'show');
     document.getElementById('summary-count').textContent = shown.length;
+
+    renderChart(shown);
 
     const container = document.getElementById('obs-list-container');
     container.innerHTML = '';
@@ -1501,7 +1944,7 @@
       card.className = 'obs-list-card';
       card.onclick = () => openDetailDrawer(obs.id);
 
-      const severityClass = obs.severity === 'error' ? 'error' : (obs.severity === 'warning' ? 'warning' : '');
+      const severityClass = obs.severity; // 'error' | 'warning' | 'normal'
 
       card.innerHTML = `
         <div class="obs-list-thumb">
@@ -1521,9 +1964,109 @@
     }
 
     // Update share drawer info
-    const totalDistance = shown.reduce((sum, o) => sum + parseFloat(o.distance), 0).toFixed(2);
     document.getElementById('share-obs-count').textContent = `${shown.length} Observation${shown.length === 1 ? '' : 's'}`;
     document.getElementById('share-distance').textContent = `${(shown[shown.length - 1] ? parseFloat(shown[shown.length - 1].distance) - parseFloat(shown[0].distance) : 0).toFixed(2)}m`;
+  }
+
+  // ===== Chart rendering =====
+  // Noisy curve through all 4 observations + halo markers for "show" obs only.
+  function renderChart(shownObs) {
+    const W = 300;
+    const MAX_DIST = 38.4;
+    const xFromDist = (d) => (parseFloat(d) / MAX_DIST) * W;
+    // 5.0% line at y=55, 7.5% line at y=30 → 1% = 10px, baseline (0%) at y=105
+    const yFromValue = (v) => Math.max(8, 105 - v * 10);
+    const baseline = 92; // resting curve Y (≈1.3%)
+
+    // Deterministic pseudo-noise (sum of sines for measurement-like variation)
+    const noise = (x) =>
+      Math.sin(x * 0.31) * 0.6 +
+      Math.sin(x * 0.71 + 1.2) * 0.9 +
+      Math.cos(x * 1.27 + 0.5) * 0.5 +
+      Math.sin(x * 2.13 + 2.1) * 0.3;
+
+    // Anchor points: pipe entry → all 4 observation points → pipe exit
+    const anchors = [
+      { x: 0, y: baseline },
+      ...observations.map(o => ({ x: xFromDist(o.distance), y: yFromValue(o.value) })),
+      { x: W, y: baseline }
+    ];
+
+    // Between anchors, generate intermediate points with controlled jitter
+    // (less noise near anchors so peaks stay clean and recognizable)
+    const points = [];
+    points.push(anchors[0]);
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i];
+      const b = anchors[i + 1];
+      const steps = 12;
+      for (let k = 1; k < steps; k++) {
+        const t = k / steps;
+        const x = a.x + (b.x - a.x) * t;
+        const linearY = a.y + (b.y - a.y) * t;
+        // Bell-shaped attenuation: max jitter at t=0.5, zero at anchors
+        const attenuation = 1 - Math.abs(0.5 - t) * 2;
+        const jitter = noise(x) * 2.5 * attenuation;
+        points.push({ x, y: linearY + jitter });
+      }
+      points.push(b);
+    }
+
+    // Catmull-Rom → cubic Bezier for smooth-through-noisy curve
+    const toPath = (pts) => {
+      if (pts.length < 2) return '';
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2] || pts[i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      return d;
+    };
+
+    const linePath = toPath(points);
+    const areaPath = linePath + ` L ${W} 115 L 0 115 Z`;
+    document.getElementById('chart-line').setAttribute('d', linePath);
+    document.getElementById('chart-area').setAttribute('d', areaPath);
+
+    // Place the center marker (decorative current-position indicator) on the curve at x=150
+    let centerY = baseline;
+    for (let i = 0; i < points.length - 1; i++) {
+      if (points[i].x <= 150 && points[i + 1].x >= 150) {
+        const t = (150 - points[i].x) / (points[i + 1].x - points[i].x || 1);
+        centerY = points[i].y + (points[i + 1].y - points[i].y) * t;
+        break;
+      }
+    }
+    document.getElementById('chart-center-halo').setAttribute('cy', centerY.toFixed(1));
+    document.getElementById('chart-center-marker').setAttribute('cy', centerY.toFixed(1));
+
+    // Severity color palette (matches Marie's spec: rouge/orange/gris)
+    const colors = {
+      error: '#dd1717',
+      warning: '#ff9900',
+      normal: '#9e9e9e'
+    };
+
+    // Draw markers for shown observations only — concentric halo style matching Figma
+    const markersGroup = document.getElementById('chart-markers');
+    markersGroup.innerHTML = '';
+    shownObs.forEach(o => {
+      const cx = xFromDist(o.distance);
+      const cy = yFromValue(o.value);
+      const c = colors[o.severity] || colors.normal;
+      markersGroup.insertAdjacentHTML('beforeend', `
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="10" fill="${c}" opacity="0.18"/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="white" stroke="${c}" stroke-width="2.5"/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.2" fill="${c}"/>
+      `);
+    });
   }
 
   // ===== Drawers =====
@@ -1557,6 +2100,7 @@
     valueEl.className = 'obs-value';
     if (obs.severity === 'warning') valueEl.classList.add('warning');
     if (obs.severity === 'error') valueEl.classList.add('error');
+    if (obs.severity === 'normal') valueEl.classList.add('normal');
 
     // Chip
     const chipEl = document.getElementById('detail-chip');
@@ -1641,6 +2185,7 @@
   // ===== Misc =====
   function restart() {
     stopAllVideos();
+    if (analysisTimer) { clearInterval(analysisTimer); analysisTimer = null; }
     state = {
       currentIndex: 0,
       decisions: {},
@@ -1652,7 +2197,7 @@
     };
     closeDrawer();
     renderObservation();
-    goTo('obs-review');
+    goTo('record');
   }
 
   // Keyboard shortcuts
